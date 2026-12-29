@@ -30,12 +30,12 @@ const _finn = WrappedPlayer(name: 'Finn');
 
 void main() {
   group('isWrappedAvailable', () {
-    test('ends after 1 January of the following year', () {
+    test('ends after 7 January of the following year', () {
       expect(isWrappedAvailable(DateTime(2025, 12, 31, 23, 59)), isFalse);
       expect(isWrappedAvailable(DateTime(2026, 1, 1)), isTrue);
       expect(isWrappedAvailable(DateTime(2026, 12, 31, 23, 59)), isTrue);
-      expect(isWrappedAvailable(DateTime(2027, 1, 1, 23, 59)), isTrue);
-      expect(isWrappedAvailable(DateTime(2027, 1, 2)), isFalse);
+      expect(isWrappedAvailable(DateTime(2027, 1, 7, 23, 59)), isTrue);
+      expect(isWrappedAvailable(DateTime(2027, 1, 8)), isFalse);
     });
   });
 

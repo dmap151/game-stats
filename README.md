@@ -7,7 +7,7 @@ Eine moderne und übersichtliche Flutter-App für Brettspieler, um Partien, Punk
 * **Spiele-Bibliothek:** Übersicht über alle gespielten Brettspiele inklusive Gesamtzahl der gespielten Partien und anpassbaren Spiel-Covern.
 * **Match-Historie & GPS-Standorte:** Chronologischer Verlauf jeder Partie inklusive Datum, Platzierungen, Punkten, Siegern und automatischem GPS-Standort (mit Direktlink zu Google Maps / Karten-App).
 * **Spieler-Vergleich (Head-to-Head):** Vergleiche zwei beliebige Spieler direkt miteinander (Direkte Duelle, Siegquoten, durchschnittliche Platzierungen, gemeinsame Partien).
-* **Wrapped 2026:** Persönlicher Jahresrückblick (Top-Spiele, Mitspieler, Siege, Rivalen) zum Durchwischen und Teilen als Bild. Verfügbar bis einschließlich 1. Januar 2027.
+* **Wrapped 2026:** Persönlicher Jahresrückblick (Top-Spiele, Mitspieler, Siege, Rivalen) zum Durchwischen und Teilen als Bild. Verfügbar bis einschließlich 7. Januar 2027.
 * **Erinnerungsfotos:** Füge optional jeder Partie Fotos als Erinnerung hinzu.
 * **Spieler-Verwaltung:** Profile für Mitspieler mit runden Profilbildern und detaillierten Einzelstatistiken.
 * **Charts:** Visuelle Darstellung des Punkteverlaufs in jedem Spiel über die Zeit.

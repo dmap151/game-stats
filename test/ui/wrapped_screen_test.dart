@@ -96,7 +96,7 @@ void main() {
 
   testWidgets('dashboard banner is hidden after the end date', (tester) async {
     await tester.pumpWidget(
-      _app(const DashboardScreen(), now: DateTime(2027, 1, 2)),
+      _app(const DashboardScreen(), now: DateTime(2027, 1, 8)),
     );
     await tester.pumpAndSettle();
     expect(find.text('Wrapped 2026'), findsNothing);
@@ -105,7 +105,7 @@ void main() {
   testWidgets('dashboard banner disappears when the app resumes too late', (
     tester,
   ) async {
-    DateTime now = DateTime(2027, 1, 1, 23);
+    DateTime now = DateTime(2027, 1, 7, 23);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -123,7 +123,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Wrapped 2026'), findsOneWidget);
 
-    now = DateTime(2027, 1, 2);
+    now = DateTime(2027, 1, 8);
     for (final state in [
       AppLifecycleState.inactive,
       AppLifecycleState.hidden,

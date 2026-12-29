@@ -6,8 +6,8 @@ import '../data/models/player.dart';
 const int wrappedYear = 2026;
 
 /// First moment at which Wrapped is no longer available (local time).
-/// 1 January is still included, so that New Year's Eve matches can be seen.
-final DateTime wrappedAvailableUntil = DateTime(wrappedYear + 1, 1, 2);
+/// 7 January is the last day, which leaves time to look back after New Year's Eve.
+final DateTime wrappedAvailableUntil = DateTime(wrappedYear + 1, 1, 8);
 
 /// Whether Wrapped can be opened at [now].
 bool isWrappedAvailable(DateTime now) =>
