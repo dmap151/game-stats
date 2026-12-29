@@ -8,6 +8,7 @@ import '../../providers/providers.dart';
 import '../../utils/game_image_helper.dart';
 import '../widgets/match_preview_card.dart';
 import '../widgets/stat_card.dart';
+import '../widgets/wrapped/wrapped_banner.dart';
 import 'game_details_screen.dart';
 import 'match_history_screen.dart';
 
@@ -114,6 +115,7 @@ class DashboardScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
+          const WrappedBanner(),
           Text(
             l10n.globalStatistics,
             style: theme.textTheme.headlineMedium,

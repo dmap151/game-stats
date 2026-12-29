@@ -633,4 +633,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationDisabledSubtitle => 'No location for this match';
+
+  @override
+  String wrappedTitle(Object year) {
+    return 'Wrapped $year';
+  }
+
+  @override
+  String get wrappedBannerSubtitle => 'Your year in games';
+
+  @override
+  String wrappedIntro(Object player) {
+    return '$player, this was your year in games!';
+  }
+
+  @override
+  String get wrappedNotYou => 'Not you?';
+
+  @override
+  String get wrappedWhoAreYou => 'Who are you?';
+
+  @override
+  String get wrappedNumbersTitle => 'Your year in numbers';
+
+  @override
+  String get wrappedDifferentGames => 'Different games';
+
+  @override
+  String get wrappedDaysPlayed => 'Days with at least one match';
+
+  @override
+  String get wrappedTopGamesTitle => 'Your top games';
+
+  @override
+  String get wrappedCoPlayersTitle => 'Who you played with';
+
+  @override
+  String wrappedMatchesTogether(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches together',
+      one: '1 match together',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wrappedWinsTitle => 'Your wins';
+
+  @override
+  String get wrappedWinStreak => 'Longest winning streak';
+
+  @override
+  String get wrappedRivalsTitle => 'Your rivals';
+
+  @override
+  String wrappedNemesis(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'once',
+    );
+    return 'Finished ahead of you $_temp0';
+  }
+
+  @override
+  String wrappedBeaten(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'once',
+    );
+    return 'Beaten by you $_temp0';
+  }
+
+  @override
+  String get wrappedRhythmTitle => 'Your rhythm';
+
+  @override
+  String get wrappedBusiestMonth => 'Busiest month';
+
+  @override
+  String get wrappedFavouriteWeekday => 'Favourite weekday';
+
+  @override
+  String get wrappedTopCoPlayer => 'Top co-player';
+
+  @override
+  String get wrappedShare => 'Share';
+
+  @override
+  String get wrappedShareError => 'Sharing failed';
 }
