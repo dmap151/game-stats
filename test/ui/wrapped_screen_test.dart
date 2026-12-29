@@ -53,6 +53,7 @@ Widget _app(
   List<MatchRecord>? matches,
   DateTime? now,
   WrappedShareService? shareService,
+  Locale locale = const Locale('en'),
 }) {
   return ProviderScope(
     overrides: [
@@ -67,7 +68,7 @@ Widget _app(
         wrappedShareServiceProvider.overrideWithValue(shareService),
     ],
     child: MaterialApp(
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: home,
@@ -166,7 +167,7 @@ void main() {
     }
     await _swipe(tester);
     expect(find.byType(WrappedSummaryCard), findsOneWidget);
-    expect(find.text('2 (67%)'), findsOneWidget);
+    expect(find.text('67%'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Share'));
     await tester.runAsync(() async {
@@ -179,6 +180,26 @@ void main() {
 
     // PNG signature
     expect(shareService.shared.single.sublist(1, 4), 'PNG'.codeUnits);
+  });
+
+  testWidgets('fits a small phone with large German text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    await tester.pumpWidget(
+      _app(const WrappedScreen(), locale: const Locale('de')),
+    );
+    await tester.pumpAndSettle();
+    for (int i = 0; i < 7; i++) {
+      expect(tester.takeException(), isNull);
+      await tester.fling(find.byType(PageView), const Offset(-250, 0), 1500);
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(WrappedSummaryCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('taps move forward and back', (tester) async {

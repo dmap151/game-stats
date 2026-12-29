@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -12,10 +13,13 @@ import '../../services/wrapped_share_service.dart';
 import '../../utils/game_image_helper.dart';
 import '../../utils/wrapped_calculator.dart';
 import '../widgets/wrapped/wrapped_avatar.dart';
-import '../widgets/wrapped/wrapped_month_chart.dart';
+import '../widgets/wrapped/wrapped_honeycomb.dart';
+import '../widgets/wrapped/wrapped_motion.dart';
 import '../widgets/wrapped/wrapped_player_picker.dart';
 import '../widgets/wrapped/wrapped_slide.dart';
+import '../widgets/wrapped/wrapped_style.dart';
 import '../widgets/wrapped/wrapped_summary_card.dart';
+import '../widgets/wrapped/wrapped_table.dart';
 
 /// Full-screen, swipeable recap of the year.
 class WrappedScreen extends ConsumerStatefulWidget {
@@ -61,27 +65,64 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
     final page = _page.clamp(0, slides.length - 1);
     final colors = slides[page].colors;
 
-    return Scaffold(
-      body: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        color: colors.background,
-        child: SafeArea(
-          child: Column(
+    final darkText =
+        ThemeData.estimateBrightnessForColor(colors.foreground) ==
+        Brightness.dark;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: darkText ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      child: Theme(
+        data: wrappedTheme,
+        child: Scaffold(
+          body: Stack(
             children: [
-              _buildHeader(context, page, slides.length, colors.foreground),
-              Expanded(
-                child: GestureDetector(
-                  onTapUp: (details) => _onTap(details, slides.length),
-                  child: PageView(
-                    controller: _controller,
-                    onPageChanged: (index) => setState(() => _page = index),
-                    children: slides,
-                  ),
+              GestureDetector(
+                onTapUp: (details) => _onTap(details, slides.length),
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (index) => setState(() => _page = index),
+                  children: [
+                    for (final (index, slide) in slides.indexed)
+                      _buildPage(index, slide),
+                  ],
+                ),
+              ),
+              SafeArea(
+                child: _buildHeader(
+                  context,
+                  page,
+                  slides.length,
+                  colors.foreground,
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Backdrop whose pieces move slower than the slide while swiping.
+  Widget _buildPage(int index, WrappedSlide slide) {
+    return ColoredBox(
+      color: slide.colors.background,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final position = _controller.position.haveDimensions
+              ? _controller.page!
+              : _page.toDouble();
+          return CustomPaint(
+            painter: WrappedPiecesPainter(
+              color: slide.colors.accent,
+              piece: slide.piece,
+              splitColor: slide.splitColor,
+              shift: index - position,
+            ),
+            child: child,
+          );
+        },
+        child: slide,
       ),
     );
   }
@@ -128,19 +169,43 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
 
   List<WrappedSlide> _buildSlides(BuildContext context, WrappedStats stats) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = wrappedTheme.colorScheme;
+    final textTheme = wrappedTheme.textTheme;
     final locale = Localizations.localeOf(context).toString();
     final WrappedColors blue = (
       background: scheme.primaryContainer,
       foreground: scheme.onPrimaryContainer,
+      accent: scheme.secondary,
     );
     final WrappedColors orange = (
-      background: scheme.secondaryContainer,
-      foreground: scheme.onSecondaryContainer,
+      background: scheme.secondary,
+      foreground: scheme.onSecondary,
+      accent: scheme.secondaryContainer,
     );
-    final WrappedColors green = (
+    final WrappedColors forest = (
       background: scheme.tertiaryContainer,
       foreground: scheme.onTertiaryContainer,
+      accent: scheme.tertiary,
+    );
+    final WrappedColors wood = (
+      background: scheme.secondaryContainer,
+      foreground: scheme.onSecondaryContainer,
+      accent: scheme.secondary,
+    );
+    final WrappedColors green = (
+      background: scheme.tertiary,
+      foreground: scheme.onTertiary,
+      accent: scheme.tertiaryContainer,
+    );
+    final WrappedColors red = (
+      background: scheme.errorContainer,
+      foreground: scheme.onErrorContainer,
+      accent: scheme.error,
+    );
+    final WrappedColors night = (
+      background: wrappedTheme.scaffoldBackgroundColor,
+      foreground: scheme.onSurface,
+      accent: scheme.secondary,
     );
     final nemesis = stats.nemesis;
     final favouriteOpponent = stats.favouriteOpponent;
@@ -148,26 +213,42 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
       stats.topGames.map((entry) => entry.game),
       ref.read(matchRecordsProvider).valueOrNull ?? const [],
     );
+    final topGame = stats.topGames.firstOrNull;
 
     return [
       WrappedSlide(
         colors: blue,
-        title: l10n.wrappedTitle(wrappedYear),
+        piece: WrappedPiece.meeple,
         children: [
-          WrappedAvatar(
-            name: stats.player.name,
-            imagePath: stats.player.imagePath,
-            radius: 64,
+          Text('Wrapped', style: wrappedDisplay(34, blue.foreground)),
+          WrappedReveal(
+            child: FittedBox(
+              child: Text(
+                '$wrappedYear',
+                style: wrappedDisplay(150, blue.accent),
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
+          WrappedReveal(
+            order: 2,
+            child: CircleAvatar(
+              radius: 62,
+              backgroundColor: blue.accent,
+              child: WrappedAvatar(
+                name: stats.player.name,
+                imagePath: stats.player.imagePath,
+                radius: 56,
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           Text(
             l10n.wrappedIntro(stats.player.name),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: blue.foreground,
-            ),
+            style: wrappedDisplay(24, blue.foreground).copyWith(height: 1.2),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: blue.foreground),
             onPressed: _pickPlayer,
@@ -177,116 +258,203 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
       ),
       WrappedSlide(
         colors: orange,
+        piece: WrappedPiece.die,
         title: l10n.wrappedNumbersTitle,
         children: [
-          WrappedBigNumber(
-            value: '${stats.matches}',
+          WrappedHugeNumber(
+            value: stats.matches,
             label: l10n.matchesPlayed,
+            color: orange.foreground,
           ),
-          WrappedBigNumber(
-            value: '${stats.differentGames}',
-            label: l10n.wrappedDifferentGames,
-          ),
-          WrappedBigNumber(
-            value: '${stats.daysPlayed}',
-            label: l10n.wrappedDaysPlayed,
+          const SizedBox(height: 40),
+          Row(
+            children: [
+              Expanded(
+                child: WrappedReveal(
+                  order: 3,
+                  child: WrappedTile(
+                    value: stats.differentGames,
+                    label: l10n.wrappedDifferentGames,
+                    tilt: -.06,
+                    background: scheme.primaryContainer,
+                    foreground: scheme.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: WrappedReveal(
+                  order: 5,
+                  child: WrappedTile(
+                    value: stats.daysPlayed,
+                    label: l10n.wrappedDaysPlayed,
+                    tilt: .05,
+                    background: scheme.surface,
+                    foreground: scheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
-      if (stats.topGames.isNotEmpty)
+      if (topGame != null)
         WrappedSlide(
-          colors: green,
+          colors: forest,
+          piece: WrappedPiece.hex,
           title: l10n.wrappedTopGamesTitle,
           children: [
-            for (final (index, entry) in stats.topGames.indexed)
-              WrappedRow(
-                rank: index + 1,
-                name: entry.game.name,
-                imagePath: gameImages[entry.game.id],
-                detail: l10n.matchCount(entry.count),
+            WrappedReveal(
+              child: WrappedSpotlight(
+                name: topGame.game.name,
+                imagePath: gameImages[topGame.game.id],
+                detail: l10n.matchCount(topGame.count),
+                ring: forest.accent,
+                foreground: forest.foreground,
+                radius: 60,
+              ),
+            ),
+            const SizedBox(height: 20),
+            for (final (index, entry) in stats.topGames.indexed.skip(1))
+              WrappedReveal(
+                order: index + 1,
+                child: WrappedGameBar(
+                  rank: index + 1,
+                  entry: entry,
+                  maxCount: topGame.count,
+                  imagePath: gameImages[entry.game.id],
+                  colors: forest,
+                ),
               ),
           ],
         ),
       if (stats.topCoPlayers.isNotEmpty)
         WrappedSlide(
-          colors: blue,
+          colors: wood,
+          piece: WrappedPiece.meeple,
           title: l10n.wrappedCoPlayersTitle,
-          children: [
-            for (final (index, entry) in stats.topCoPlayers.indexed)
-              WrappedRow(
-                rank: index + 1,
-                name: entry.player.name,
-                imagePath: entry.player.imagePath,
-                detail: l10n.wrappedMatchesTogether(entry.count),
-              ),
-          ],
+          children: [WrappedTable(stats: stats, colors: wood)],
         ),
       if (stats.wins > 0)
         WrappedSlide(
-          colors: orange,
+          colors: green,
+          piece: WrappedPiece.die,
           title: l10n.wrappedWinsTitle,
           children: [
-            WrappedBigNumber(value: '${stats.wins}', label: l10n.winsCount),
-            WrappedBigNumber(
-              value: '${stats.winRatePercent}%',
-              label: l10n.winRateLabel,
+            WrappedHugeNumber(
+              value: stats.wins,
+              label: '${l10n.winRateLabel}: ${stats.winRatePercent}%',
+              color: green.foreground,
             ),
-            WrappedBigNumber(
-              value: '${stats.longestWinStreak}',
-              label: l10n.wrappedWinStreak,
+            const SizedBox(height: 40),
+            // One meeple per win in a row, as long as they fit comfortably.
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (int i = 0; i < stats.longestWinStreak && i < 14; i++)
+                  WrappedReveal(
+                    order: i,
+                    child: MeepleIcon(size: 40, color: green.accent),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${l10n.wrappedWinStreak}: ${stats.longestWinStreak}',
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium?.copyWith(color: green.foreground),
             ),
           ],
         ),
       if (nemesis != null || favouriteOpponent != null)
         WrappedSlide(
-          colors: green,
+          colors: nemesis != null ? red : blue,
+          piece: WrappedPiece.meeple,
+          splitColor: nemesis != null && favouriteOpponent != null
+              ? blue.background
+              : null,
           title: l10n.wrappedRivalsTitle,
           children: [
             if (nemesis != null)
-              WrappedRow(
-                name: nemesis.player.name,
-                imagePath: nemesis.player.imagePath,
-                detail: l10n.wrappedNemesis(nemesis.count),
+              WrappedReveal(
+                child: WrappedSpotlight(
+                  name: nemesis.player.name,
+                  imagePath: nemesis.player.imagePath,
+                  detail: l10n.wrappedNemesis(nemesis.count),
+                  ring: red.accent,
+                  foreground: red.foreground,
+                ),
               ),
+            if (nemesis != null && favouriteOpponent != null)
+              const SizedBox(height: 64),
             if (favouriteOpponent != null)
-              WrappedRow(
-                name: favouriteOpponent.player.name,
-                imagePath: favouriteOpponent.player.imagePath,
-                detail: l10n.wrappedBeaten(favouriteOpponent.count),
+              WrappedReveal(
+                order: 3,
+                child: WrappedSpotlight(
+                  name: favouriteOpponent.player.name,
+                  imagePath: favouriteOpponent.player.imagePath,
+                  detail: l10n.wrappedBeaten(favouriteOpponent.count),
+                  ring: scheme.primary,
+                  foreground: blue.foreground,
+                ),
               ),
           ],
         ),
       WrappedSlide(
-        colors: blue,
+        colors: night,
+        piece: WrappedPiece.hex,
         title: l10n.wrappedRhythmTitle,
         children: [
-          WrappedMonthChart(stats: stats, color: blue.foreground),
-          const SizedBox(height: 24),
-          WrappedBigNumber(
-            value: DateFormat.MMMM(
-              locale,
-            ).format(DateTime(wrappedYear, stats.busiestMonth)),
-            label: l10n.wrappedBusiestMonth,
-          ),
-          WrappedBigNumber(
-            // 1 January 2024 was a Monday.
-            value: DateFormat.EEEE(
-              locale,
-            ).format(DateTime(2024, 1, stats.favouriteWeekday)),
-            label: l10n.wrappedFavouriteWeekday,
-          ),
+          WrappedHoneycomb(stats: stats, colors: night),
+          const SizedBox(height: 32),
+          for (final (label, value) in [
+            (
+              l10n.wrappedBusiestMonth,
+              DateFormat.MMMM(
+                locale,
+              ).format(DateTime(wrappedYear, stats.busiestMonth)),
+            ),
+            (
+              l10n.wrappedFavouriteWeekday,
+              // 1 January 2024 was a Monday.
+              DateFormat.EEEE(
+                locale,
+              ).format(DateTime(2024, 1, stats.favouriteWeekday)),
+            ),
+          ]) ...[
+            Text(label, style: textTheme.titleSmall),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: wrappedDisplay(40, night.accent)),
+            ),
+            const SizedBox(height: 16),
+          ],
         ],
       ),
       WrappedSlide(
-        colors: orange,
+        colors: blue,
+        piece: WrappedPiece.die,
         children: [
-          RepaintBoundary(
-            key: _cardKey,
-            child: WrappedSummaryCard(stats: stats),
+          WrappedReveal(
+            child: RepaintBoundary(
+              key: _cardKey,
+              child: WrappedSummaryCard(stats: stats),
+            ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Builder(
             builder: (buttonContext) => FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: scheme.secondary,
+                foregroundColor: scheme.onSecondary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 14,
+                ),
+              ),
               onPressed: _sharing ? null : () => _share(buttonContext),
               icon: const Icon(Icons.share_rounded),
               label: Text(l10n.wrappedShare),
@@ -306,6 +474,23 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
     );
   }
 
+  /// Puts the card on a coloured margin so its rounded corners aren't see-through.
+  Future<ui.Image> _withBackground(ui.Image card) async {
+    const margin = 48;
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder)
+      ..drawColor(wrappedTheme.colorScheme.primaryContainer, BlendMode.src)
+      ..drawImage(card, Offset(margin.toDouble(), margin.toDouble()), Paint());
+    final picture = recorder.endRecording();
+    final result = await picture.toImage(
+      card.width + 2 * margin,
+      card.height + 2 * margin,
+    );
+    picture.dispose();
+    card.dispose();
+    return result;
+  }
+
   Future<void> _share(BuildContext buttonContext) async {
     final messenger = ScaffoldMessenger.of(context);
     final errorText = context.l10n.wrappedShareError;
@@ -315,7 +500,7 @@ class _WrappedScreenState extends ConsumerState<WrappedScreen> {
     try {
       final card =
           _cardKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await card.toImage(pixelRatio: 3);
+      final image = await _withBackground(await card.toImage(pixelRatio: 3));
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       await ref
