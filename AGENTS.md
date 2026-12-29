@@ -74,7 +74,7 @@ lib/
 
 ## 4. Verification & Validation Commands
 
-Always verify your changes before finishing a task:
+Always verify your changes before finishing a task. Without a local Flutter install, run them in Docker as `docker compose run --rm flutter <args>` (no app builds, see `docs/DEVELOPMENT.md`):
 - **Code Analysis**: `flutter analyze` (Must pass with 0 errors and 0 warnings).
 - **Unit Tests**: `flutter test` (All tests must pass).
 - **Code Generation**: `flutter pub run build_runner build --delete-conflicting-outputs`.

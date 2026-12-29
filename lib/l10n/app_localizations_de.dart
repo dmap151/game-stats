@@ -634,4 +634,98 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get locationDisabledSubtitle => 'Kein Standort für diese Partie';
+
+  @override
+  String wrappedTitle(Object year) {
+    return 'Wrapped $year';
+  }
+
+  @override
+  String get wrappedBannerSubtitle => 'Dein Spielejahr im Rückblick';
+
+  @override
+  String wrappedIntro(Object player) {
+    return '$player, das war dein Spielejahr!';
+  }
+
+  @override
+  String get wrappedNotYou => 'Nicht du?';
+
+  @override
+  String get wrappedWhoAreYou => 'Wer bist du?';
+
+  @override
+  String get wrappedNumbersTitle => 'Dein Jahr in Zahlen';
+
+  @override
+  String get wrappedDifferentGames => 'Verschiedene Spiele';
+
+  @override
+  String get wrappedDaysPlayed => 'Tage mit mindestens einer Partie';
+
+  @override
+  String get wrappedTopGamesTitle => 'Deine Top-Spiele';
+
+  @override
+  String get wrappedCoPlayersTitle => 'Mit wem du gespielt hast';
+
+  @override
+  String wrappedMatchesTogether(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gemeinsame Partien',
+      one: '1 gemeinsame Partie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wrappedWinsTitle => 'Deine Siege';
+
+  @override
+  String get wrappedWinStreak => 'Längste Siegesserie';
+
+  @override
+  String get wrappedRivalsTitle => 'Deine Rivalen';
+
+  @override
+  String wrappedNemesis(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-mal',
+      one: '1-mal',
+    );
+    return 'War $_temp0 besser als du';
+  }
+
+  @override
+  String wrappedBeaten(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-mal',
+      one: '1-mal',
+    );
+    return 'Von dir $_temp0 geschlagen';
+  }
+
+  @override
+  String get wrappedRhythmTitle => 'Dein Spielrhythmus';
+
+  @override
+  String get wrappedBusiestMonth => 'Aktivster Monat';
+
+  @override
+  String get wrappedFavouriteWeekday => 'Liebster Spieltag';
+
+  @override
+  String get wrappedTopCoPlayer => 'Häufigste Begleitung';
+
+  @override
+  String get wrappedShare => 'Teilen';
+
+  @override
+  String get wrappedShareError => 'Teilen fehlgeschlagen';
 }

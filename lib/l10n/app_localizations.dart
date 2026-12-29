@@ -1165,6 +1165,138 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kein Standort für diese Partie'**
   String get locationDisabledSubtitle;
+
+  /// No description provided for @wrappedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wrapped {year}'**
+  String wrappedTitle(Object year);
+
+  /// No description provided for @wrappedBannerSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Spielejahr im Rückblick'**
+  String get wrappedBannerSubtitle;
+
+  /// No description provided for @wrappedIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'{player}, das war dein Spielejahr!'**
+  String wrappedIntro(Object player);
+
+  /// No description provided for @wrappedNotYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht du?'**
+  String get wrappedNotYou;
+
+  /// No description provided for @wrappedWhoAreYou.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer bist du?'**
+  String get wrappedWhoAreYou;
+
+  /// No description provided for @wrappedNumbersTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Jahr in Zahlen'**
+  String get wrappedNumbersTitle;
+
+  /// No description provided for @wrappedDifferentGames.
+  ///
+  /// In de, this message translates to:
+  /// **'Verschiedene Spiele'**
+  String get wrappedDifferentGames;
+
+  /// No description provided for @wrappedDaysPlayed.
+  ///
+  /// In de, this message translates to:
+  /// **'Tage mit mindestens einer Partie'**
+  String get wrappedDaysPlayed;
+
+  /// No description provided for @wrappedTopGamesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Top-Spiele'**
+  String get wrappedTopGamesTitle;
+
+  /// No description provided for @wrappedCoPlayersTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit wem du gespielt hast'**
+  String get wrappedCoPlayersTitle;
+
+  /// No description provided for @wrappedMatchesTogether.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 gemeinsame Partie} other{{count} gemeinsame Partien}}'**
+  String wrappedMatchesTogether(num count);
+
+  /// No description provided for @wrappedWinsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Siege'**
+  String get wrappedWinsTitle;
+
+  /// No description provided for @wrappedWinStreak.
+  ///
+  /// In de, this message translates to:
+  /// **'Längste Siegesserie'**
+  String get wrappedWinStreak;
+
+  /// No description provided for @wrappedRivalsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Rivalen'**
+  String get wrappedRivalsTitle;
+
+  /// No description provided for @wrappedNemesis.
+  ///
+  /// In de, this message translates to:
+  /// **'War {count, plural, =1{1-mal} other{{count}-mal}} besser als du'**
+  String wrappedNemesis(num count);
+
+  /// No description provided for @wrappedBeaten.
+  ///
+  /// In de, this message translates to:
+  /// **'Von dir {count, plural, =1{1-mal} other{{count}-mal}} geschlagen'**
+  String wrappedBeaten(num count);
+
+  /// No description provided for @wrappedRhythmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Spielrhythmus'**
+  String get wrappedRhythmTitle;
+
+  /// No description provided for @wrappedBusiestMonth.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktivster Monat'**
+  String get wrappedBusiestMonth;
+
+  /// No description provided for @wrappedFavouriteWeekday.
+  ///
+  /// In de, this message translates to:
+  /// **'Liebster Spieltag'**
+  String get wrappedFavouriteWeekday;
+
+  /// No description provided for @wrappedTopCoPlayer.
+  ///
+  /// In de, this message translates to:
+  /// **'Häufigste Begleitung'**
+  String get wrappedTopCoPlayer;
+
+  /// No description provided for @wrappedShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get wrappedShare;
+
+  /// No description provided for @wrappedShareError.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen fehlgeschlagen'**
+  String get wrappedShareError;
 }
 
 class _AppLocalizationsDelegate

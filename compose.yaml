@@ -1,0 +1,17 @@
+# Flutter toolchain without a local install, e.g. `docker compose run --rm flutter test`.
+# See docs/DEVELOPMENT.md.
+services:
+  flutter:
+    build: docker/flutter
+    platform: linux/amd64 # Flutter has no Linux SDK archive for ARM
+    volumes:
+      - .:/app
+      - pub-cache:/pub-cache
+      # Kept apart from a local Flutter install, whose paths differ.
+      - dart-tool:/app/.dart_tool
+      - build:/app/build
+
+volumes:
+  pub-cache:
+  dart-tool:
+  build:
