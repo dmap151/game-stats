@@ -27,6 +27,18 @@ flutter test
 flutter build apk --debug
 ```
 
+### Using Docker instead of a local Flutter install
+`compose.yaml` provides the same Flutter version as CI. Arguments are passed to `flutter`:
+```bash
+docker compose run --rm flutter pub get
+docker compose run --rm flutter analyze
+docker compose run --rm flutter test
+docker compose run --rm flutter gen-l10n
+docker compose run --rm flutter pub run build_runner build --delete-conflicting-outputs
+```
+The first run builds the image, which takes a few minutes. The image has no Android SDK or Xcode, so
+app builds and `flutter run` still need a local setup or CI.
+
 ---
 
 ## 2. Common Implementation Patterns
