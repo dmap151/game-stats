@@ -5,7 +5,8 @@ on:
     branches:
       - main
     tags:
-      - 'v*'
+      # iOS releases are built on a Mac, see `task release-ios`.
+      - 'android-v*'
   pull_request:
   workflow_dispatch:
 
@@ -23,6 +24,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Setup JDK
         uses: actions/setup-java@v6
@@ -40,8 +43,34 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Setup release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "::error::Android signing secrets are missing, refusing to release a debug-signed APK."
+              exit 1
+            fi
+            echo "::notice::No signing secrets available, using the debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=game-stats"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+
       - name: Build APK
-        run: flutter build apk --release
+        run: |
+          args=(--build-number "$(git rev-list --count HEAD)")
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            args+=(--build-name "${GITHUB_REF_NAME#android-v}")
+          fi
+          flutter build apk --release "${args[@]}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
@@ -53,6 +82,7 @@ jobs:
 
   ios:
     name: iOS
+    if: github.ref_type != 'tag'
     runs-on: macos-26
     steps:
       - name: Checkout repository
@@ -85,25 +115,30 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-  release:
-    name: Create GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, ios]
+  release-android:
+    name: Release Android
+    if: startsWith(github.ref, 'refs/tags/android-v')
+    needs: android
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v8
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-      - name: Create release
-        shell: bash
+      - name: Download APK
+        uses: actions/download-artifact@v8
+        with:
+          name: game-stats-android
+
+      - name: Create draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          shopt -s nullglob globstar
-
-          gh release create "$GITHUB_REF_NAME" **/*.{apk,ipa} \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" \
-            --draft --generate-notes
+          version="${GITHUB_REF_NAME#android-v}"
+          previous="$(git describe --tags --abbrev=0 --match 'android-v*' HEAD^ 2> /dev/null || echo v1.2)"
+          mv app-release.apk "game-stats-android-$version.apk"
+          gh release create "$GITHUB_REF_NAME" "game-stats-android-$version.apk" \
+            --title "Android $version" --draft --generate-notes --notes-start-tag "$previous"
