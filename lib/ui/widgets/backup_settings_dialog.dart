@@ -26,11 +26,11 @@ class _BackupSettingsDialogState extends ConsumerState<BackupSettingsDialog> {
     setState(() => _isExporting = true);
     try {
       final backupService = ref.read(backupServiceProvider);
-      await backupService.exportAndShare();
-      if (mounted) {
+      final savedLocation = await backupService.exportAndSave();
+      if (mounted && savedLocation != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.exportSuccess),
+            content: Text('${l10n.exportSuccess} ($savedLocation)'),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -530,7 +530,7 @@ class _BackupSettingsDialogState extends ConsumerState<BackupSettingsDialog> {
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
                   backgroundColor: theme.colorScheme.primaryContainer,
-                  child: Icon(Icons.upload_file_outlined, color: theme.colorScheme.onPrimaryContainer),
+                  child: Icon(Icons.save_alt_outlined, color: theme.colorScheme.onPrimaryContainer),
                 ),
                 title: Text(l10n.exportDatabase),
                 subtitle: Text(l10n.exportDatabaseSubtitle),
