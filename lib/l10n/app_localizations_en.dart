@@ -392,7 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportDatabaseSubtitle =>
-      'Creates a ZIP archive including photos to share or save.';
+      'Downloads a ZIP archive including photos to your device\'s Downloads folder.';
 
   @override
   String get importDatabase => 'Import database';
@@ -402,7 +402,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Imports games, players and matches from a backup (.zip or .json).';
 
   @override
-  String get exportSuccess => 'Backup created successfully!';
+  String get exportSuccess => 'Backup saved!';
 
   @override
   String exportError(Object error) {

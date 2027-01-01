@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game_stats/data/database_service.dart';
+import 'package:game_stats/data/models/game.dart';
+import 'package:game_stats/data/models/match_record.dart';
+import 'package:game_stats/data/models/player.dart';
 import 'package:game_stats/services/backup_service.dart';
 
 void main() {
@@ -112,9 +115,77 @@ void main() {
       preview.tempImagesDir!.deleteSync(recursive: true);
     }
   });
+
+  test('exportAndSave writes a valid ZIP, invokes fileSaver, and removes temp file', () async {
+    final game = Game()..name = 'Catan';
+    final player = Player()..name = 'David';
+
+    File? capturedFile;
+    String? capturedName;
+    List<int>? capturedBytes;
+
+    final backupService = BackupService(
+      _ExportFakeDatabaseService(
+        games: [game],
+        players: [player],
+        matches: [],
+      ),
+      tempDirProvider: () async => tempDir,
+      docDirProvider: () async => tempDir,
+      fileSaver: (file, fileName) async {
+        capturedFile = file;
+        capturedName = fileName;
+        capturedBytes = await file.readAsBytes();
+        return 'Downloads/$fileName';
+      },
+    );
+
+    final savedLocation = await backupService.exportAndSave();
+
+    expect(capturedFile, isNotNull);
+    expect(capturedName, startsWith('gamestats_backup_'));
+    expect(capturedName, endsWith('.zip'));
+    expect(savedLocation, 'Downloads/$capturedName');
+    expect(capturedFile!.existsSync(), isFalse);
+
+    final archive = ZipDecoder().decodeBytes(capturedBytes!);
+    final dataEntry = archive.findFile('data.json');
+    expect(dataEntry, isNotNull);
+
+    final decoded = jsonDecode(utf8.decode(dataEntry!.content as List<int>))
+        as Map<String, dynamic>;
+    final games = decoded['games'] as List<dynamic>;
+    final players = decoded['players'] as List<dynamic>;
+    expect((games.first as Map<String, dynamic>)['name'], 'Catan');
+    expect((players.first as Map<String, dynamic>)['name'], 'David');
+  });
 }
 
 class DummyDatabaseService implements DatabaseService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ExportFakeDatabaseService implements DatabaseService {
+  final List<Game> games;
+  final List<Player> players;
+  final List<MatchRecord> matches;
+
+  _ExportFakeDatabaseService({
+    required this.games,
+    required this.players,
+    required this.matches,
+  });
+
+  @override
+  Future<List<Game>> getAllGames() async => games;
+
+  @override
+  Future<List<Player>> getAllPlayers() async => players;
+
+  @override
+  Future<List<MatchRecord>> getAllMatchRecords() async => matches;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

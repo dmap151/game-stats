@@ -7,6 +7,7 @@ import 'package:game_stats/data/models/player.dart';
 import 'package:game_stats/l10n/app_localizations.dart';
 import 'package:game_stats/providers/providers.dart';
 import 'package:game_stats/ui/screens/match_entry_screen.dart';
+import 'package:game_stats/ui/widgets/player_entry_card.dart';
 import 'package:game_stats/ui/widgets/primary_button.dart';
 
 void main() {
@@ -117,5 +118,97 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Removing a player keeps remaining entries intact', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final game = Game()
+      ..id = 1
+      ..name = 'Catan';
+
+    final players = [
+      Player()
+        ..id = 1
+        ..name = 'Alice',
+      Player()
+        ..id = 2
+        ..name = 'Bob',
+      Player()
+        ..id = 3
+        ..name = 'Carol',
+      Player()
+        ..id = 4
+        ..name = 'Dave',
+    ];
+
+    final existingMatch = MatchRecord()
+      ..id = 102
+      ..date = DateTime(2025, 5, 20)
+      ..playerScores = [
+        PlayerScore()
+          ..playerId = 1
+          ..playerName = 'Alice'
+          ..placement = 1
+          ..score = 50,
+        PlayerScore()
+          ..playerId = 2
+          ..playerName = 'Bob'
+          ..placement = 2
+          ..score = 40,
+        PlayerScore()
+          ..playerId = 3
+          ..playerName = 'Carol'
+          ..placement = 3
+          ..score = 30,
+        PlayerScore()
+          ..playerId = 4
+          ..playerName = 'Dave'
+          ..placement = 4
+          ..score = 20,
+      ];
+    existingMatch.game.value = game;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          playersProvider.overrideWith((ref) => Stream.value(players)),
+          matchRecordsProvider.overrideWith((ref) => Stream.value([existingMatch])),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('de'),
+          home: MatchEntryScreen(existingMatch: existingMatch),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    // Remove Bob (index 1)
+    final removeButtons = find.descendant(
+      of: find.byType(PlayerEntryCard),
+      matching: find.byIcon(Icons.remove_circle_outline),
+    );
+    await tester.tap(removeButtons.at(1));
+    await tester.pumpAndSettle();
+
+    final cards = find.byType(PlayerEntryCard);
+    expect(cards, findsNWidgets(3));
+
+    List<String> cardFieldTexts(int index) {
+      final fields = tester.widgetList<EditableText>(
+        find.descendant(of: cards.at(index), matching: find.byType(EditableText)),
+      );
+      return fields.map((f) => f.controller.text).toList();
+    }
+
+    expect(cardFieldTexts(0), ['Alice', '1', '50']);
+    expect(cardFieldTexts(1), ['Carol', '3', '30']);
+    expect(cardFieldTexts(2), ['Dave', '4', '20']);
   });
 }

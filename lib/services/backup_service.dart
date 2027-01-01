@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../data/database_service.dart';
 import '../data/models/game.dart';
@@ -35,14 +36,19 @@ class BackupPreview {
 }
 
 class BackupService {
+  static const MethodChannel _downloadsChannel =
+      MethodChannel('com.example.game_stats/downloads');
+
   final DatabaseService _db;
   final Future<Directory> Function()? tempDirProvider;
   final Future<Directory> Function()? docDirProvider;
+  final Future<String?> Function(File file, String fileName)? fileSaver;
 
   BackupService(
     this._db, {
     this.tempDirProvider,
     this.docDirProvider,
+    this.fileSaver,
   });
 
   Future<Directory> _getTempDir() async {
@@ -160,14 +166,60 @@ class BackupService {
     return backupFile;
   }
 
-  /// Creates a backup archive and triggers the system share dialog.
-  Future<void> exportAndShare() async {
+  /// Creates a backup archive and saves it directly to the device's Downloads
+  /// folder on Android 10+, or via the native file save dialog elsewhere.
+  ///
+  /// Returns a human-readable saved location or filename, or `null` if cancelled.
+  Future<String?> exportAndSave() async {
     final backupFile = await createBackupArchive();
-    await Share.shareXFiles(
-      [XFile(backupFile.path, mimeType: 'application/zip')],
-      subject: 'Game Stats Backup',
-      text: 'Hier ist das Game Stats Datenbank-Backup.',
-    );
+    final fileName = p.basename(backupFile.path);
+
+    try {
+      if (fileSaver != null) {
+        return await fileSaver!(backupFile, fileName);
+      }
+
+      if (Platform.isAndroid) {
+        final savedLocation = await _downloadsChannel.invokeMethod<String>(
+          'saveFileToDownloads',
+          {
+            'sourcePath': backupFile.path,
+            'fileName': fileName,
+            'mimeType': 'application/zip',
+          },
+        );
+        if (savedLocation != null) {
+          return savedLocation;
+        }
+      }
+
+      final bytes = await backupFile.readAsBytes();
+      final outputPath = await FilePicker.platform.saveFile(
+        dialogTitle: fileName,
+        fileName: fileName,
+        type: FileType.custom,
+        allowedExtensions: ['zip'],
+        bytes: bytes,
+      );
+
+      if (outputPath == null) {
+        return null;
+      }
+
+      if (!Platform.isAndroid && !Platform.isIOS) {
+        await File(outputPath).writeAsBytes(bytes, flush: true);
+      }
+
+      return fileName;
+    } finally {
+      try {
+        if (await backupFile.exists()) {
+          await backupFile.delete();
+        }
+      } catch (e) {
+        debugPrint('Warning: Could not delete temporary backup file: $e');
+      }
+    }
   }
 
   /// Parses a selected backup file (.zip or .json) and prepares a preview.

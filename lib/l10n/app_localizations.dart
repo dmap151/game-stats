@@ -737,7 +737,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportDatabaseSubtitle.
   ///
   /// In de, this message translates to:
-  /// **'Erstellt ein ZIP-Archiv inklusive Fotos zum Teilen oder Speichern.'**
+  /// **'Lädt ein ZIP-Archiv inklusive Fotos in den Downloads-Ordner herunter.'**
   String get exportDatabaseSubtitle;
 
   /// No description provided for @importDatabase.
@@ -755,7 +755,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportSuccess.
   ///
   /// In de, this message translates to:
-  /// **'Backup erfolgreich erstellt!'**
+  /// **'Backup gespeichert!'**
   String get exportSuccess;
 
   /// No description provided for @exportError.
