@@ -175,9 +175,9 @@ class _MatchEntryScreenState extends ConsumerState<MatchEntryScreen> {
     });
   }
 
-  void _removePlayerEntry(int index) {
+  void _removePlayerEntry(_PlayerEntryForm entry) {
     setState(() {
-      _playerEntries.removeAt(index);
+      _playerEntries.remove(entry);
     });
   }
 
@@ -565,98 +565,104 @@ class _MatchEntryScreenState extends ConsumerState<MatchEntryScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                // Image Picker Section
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                // Image Picker Section (grouped in a Column so adding/removing
+                // photos does not shift sibling indices inside the ListView)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.memoryPhoto,
-                            style: theme.textTheme.labelLarge,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.memoryPhoto,
+                                style: theme.textTheme.labelLarge,
+                              ),
+                              const SizedBox(height: 8),
+                              ElevatedButton.icon(
+                                onPressed: _showImageSourceDialog,
+                                icon: const Icon(Icons.add_a_photo),
+                                label: Text(l10n.addImage),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          ElevatedButton.icon(
-                            onPressed: _showImageSourceDialog,
-                            icon: const Icon(Icons.add_a_photo),
-                            label: Text(l10n.addImage),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                if (_selectedImages.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _selectedImages.map((img) {
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              FullScreenImageViewer.show(
-                                context,
-                                img,
-                              );
-                            },
-                            child: CircleAvatar(
-                              radius: 36,
-                              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                              child: ClipOval(
-                                child: Image.file(
-                                  img,
-                                  width: 72,
-                                  height: 72,
-                                  fit: BoxFit.cover,
-                                  cacheWidth: 150,
-                                  gaplessPlayback: true,
+                    if (_selectedImages.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _selectedImages.map((img) {
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  FullScreenImageViewer.show(
+                                    context,
+                                    img,
+                                  );
+                                },
+                                child: CircleAvatar(
+                                  radius: 36,
+                                  backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                                  child: ClipOval(
+                                    child: Image.file(
+                                      img,
+                                      width: 72,
+                                      height: 72,
+                                      fit: BoxFit.cover,
+                                      cacheWidth: 150,
+                                      gaplessPlayback: true,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                          Positioned(
-                            top: -10,
-                            right: -10,
-                            child: IconButton(
-                              onPressed: () =>
-                                  setState(() => _selectedImages.remove(img)),
-                              icon: const Icon(Icons.cancel),
-                              color: theme.colorScheme.error,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                            ),
-                          ),
-                        ],
-                      );
-                    }).toList(),
-                  ),
-                ],
+                              Positioned(
+                                top: -10,
+                                right: -10,
+                                child: IconButton(
+                                  onPressed: () =>
+                                      setState(() => _selectedImages.remove(img)),
+                                  icon: const Icon(Icons.cancel),
+                                  color: theme.colorScheme.error,
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ],
+                ),
                 const SizedBox(height: 32),
 
                 Text(l10n.coPlayers, style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 16),
 
-                ..._playerEntries.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final playerForm = entry.value;
-
-                  return PlayerEntryCard(
-                    playerName: playerForm.playerName ?? '',
-                    placement: playerForm.placement,
-                    score: playerForm.score,
-                    players: players,
-                    showRemoveButton: _playerEntries.length > 1,
-                    onRemove: () => _removePlayerEntry(index),
-                    onPlayerNameChanged: (val) => playerForm.playerName = val,
-                    onPlacementChanged: (val) => playerForm.placement = val,
-                    onScoreChanged: (val) => playerForm.score = val,
-                  );
-                }),
+                Column(
+                  children: _playerEntries.map((playerForm) {
+                    return PlayerEntryCard(
+                      key: ObjectKey(playerForm),
+                      playerName: playerForm.playerName ?? '',
+                      placement: playerForm.placement,
+                      score: playerForm.score,
+                      players: players,
+                      showRemoveButton: _playerEntries.length > 1,
+                      onRemove: () => _removePlayerEntry(playerForm),
+                      onPlayerNameChanged: (val) => playerForm.playerName = val,
+                      onPlacementChanged: (val) => playerForm.placement = val,
+                      onScoreChanged: (val) => playerForm.score = val,
+                    );
+                  }).toList(),
+                ),
 
                 TextButton.icon(
                   onPressed: _addPlayerEntry,
