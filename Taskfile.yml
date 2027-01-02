@@ -10,3 +10,26 @@ tasks:
     desc: Build and install the release build on an iOS device (override with DEVICE_ID=<udid>, or put the udid in a local DEVICE_ID file)
     cmds:
       - flutter run -d {{.DEVICE_ID}} --release
+
+  release-ios:
+    desc: Build the unsigned IPA from origin/main on this Mac and create a draft GitHub release (VERSION=1.3.0)
+    requires:
+      vars: [VERSION]
+    vars:
+      WORK_DIR: '{{.ROOT_DIR}}/build/release-ios'
+      IPA: 'game-stats-ios-{{.VERSION}}.ipa'
+    cmds:
+      - git fetch origin main --tags
+      - git worktree add --detach "{{.WORK_DIR}}" origin/main
+      - defer: git worktree remove --force "{{.WORK_DIR}}"
+      - |
+        set -e
+        cd "{{.WORK_DIR}}"
+        flutter pub get
+        flutter build ios --release --no-codesign --build-name "{{.VERSION}}" --build-number "$(git rev-list --count HEAD)"
+        mkdir Payload
+        cp -R build/ios/iphoneos/Runner.app Payload/
+        zip -qry "{{.IPA}}" Payload
+        previous="$(git describe --tags --abbrev=0 --match 'ios-v*' 2> /dev/null || echo v1.2)"
+        gh release create "ios-v{{.VERSION}}" "{{.IPA}}" --target "$(git rev-parse HEAD)" \
+          --title "iOS {{.VERSION}}" --draft --generate-notes --notes-start-tag "$previous"
